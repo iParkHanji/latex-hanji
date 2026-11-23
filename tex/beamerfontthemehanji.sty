@@ -1,0 +1,30 @@
+% beamerfontthemehanji.sty — slide type sizes: titles Noto Serif CJK KR Bold
+% 22/28 pt, body Pretendard 14/21 pt, mono 12/17 pt (spec §7.4).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerfontthemehanji}[2026/11/23 v0.1 Hanji Beamer fonts]
+\mode<presentation>
+\RequirePackage{hanji-fonts}
+
+\renewcommand\normalsize{\@setfontsize\normalsize{14pt}{21pt}}
+\renewcommand\small{\@setfontsize\small{12pt}{17pt}}
+\renewcommand\footnotesize{\@setfontsize\footnotesize{10.5pt}{14pt}}
+\renewcommand\scriptsize{\@setfontsize\scriptsize{9pt}{12pt}}
+\renewcommand\tiny{\@setfontsize\tiny{7pt}{9pt}}
+\normalsize
+
+\setbeamerfont{normal text}{family=\hanjisans}
+\setbeamerfont{frametitle}{family=\hanjiserif, series=\bfseries, size=\fontsize{22pt}{28pt}}
+\setbeamerfont{framesubtitle}{family=\hanjisans, series=\mdseries, size=\fontsize{12pt}{16pt}}
+\setbeamerfont{title}{family=\hanjiserif, series=\bfseries, size=\fontsize{28pt}{35pt}}
+\setbeamerfont{subtitle}{family=\hanjiserif, series=\mdseries, size=\fontsize{14pt}{20pt}}
+\setbeamerfont{author}{family=\hanjisans, size=\fontsize{12pt}{16pt}}
+\setbeamerfont{date}{family=\hanjimono, size=\fontsize{9pt}{12pt}}
+\setbeamerfont{footline}{family=\hanjimono, size=\fontsize{7pt}{9pt}}
+\setbeamerfont{section in toc}{family=\hanjisans, size=\fontsize{14pt}{24pt}}
+\setbeamerfont{block title}{family=\hanjisans, series=\bfseries, size=\fontsize{12pt}{16pt}}
+\setbeamerfont{block body}{size=\fontsize{12pt}{17pt}}
+\setbeamerfont{caption}{family=\hanjisans, size=\fontsize{10pt}{13pt}}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\small}
+\mode<all>
+\endinput

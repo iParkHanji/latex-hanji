@@ -1,0 +1,67 @@
+#+title: Where a rule sits
+#+subtitle: The Org path through latex-hanji
+#+author: Kay Park
+#+date: 2026-11-23
+#+latex_class: hanji-article
+#+latex_header: \series{Illustrative sample — numbers are not from a real run}
+#+latex_header: \version{v0.1}
+#+latex_header: \addmeta{Source}{Org}
+#+latex_header: \abstracttext{The same sample, shortened and written in Org. Special blocks map straight to the Hanji environments.}
+
+* The rule as written
+A rule in an instruction file competes with everything else the agent reads.
+
+#+attr_latex: :options [STYLE.md · 87 tokens]
+#+begin_prompt
+Keep diffs easy to review. Where you can, try not to reformat code your change
+does not touch, and save unrelated clean-ups for a separate commit.
+
+- Name things after what they hold.
+- 리뷰어가 읽을 변경만 남긴다. 정리 작업은 따로 커밋한다.
+#+end_prompt
+
+* What the agent did
+#+begin_userturn
+report.py에서 반환 타입 하나만 고쳐 줘.
+#+end_userturn
+
+#+begin_assistantturn
+I changed the return type of build_report and will run the formatter to keep the file consistent.
+#+end_assistantturn
+
+#+begin_toolcall
+fmt src/report.py
+#+end_toolcall
+
+#+attr_latex: :options [← OK · 1 file]
+#+begin_toolresult
+reformatted src/report.py
+213 lines changed
+#+end_toolresult
+
+#+attr_latex: :options [Distance]
+#+begin_finding
+The rule had been read, but it sat several tool results back.
+#+end_finding
+
+* Rewriting it
+#+begin_comparison
+#+attr_latex: :options [v1 · prose]
+#+begin_before
+Keep diffs easy to review. \removed{Where you can, try not to reformat untouched code.}
+#+end_before
+#+attr_latex: :options [v2 · trigger]
+#+begin_after
+Before formatting, \added{pass only the line ranges you changed}.
+#+end_after
+#+end_comparison
+
+| Variant                   | Rule tokens | Clean diffs |
+|---------------------------+-------------+-------------|
+| v1 · prose, middle        |          87 |         58% |
+| v2 · trigger, by the tool |          33 |         89% |
+
+#+begin_src python
+def clean(diff, required):  # 고친 줄 밖을 건드리지 않았는가
+    return diff.lines <= required.lines
+#+end_src

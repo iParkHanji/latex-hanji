@@ -1,0 +1,47 @@
+% hanji-fonts.sty — font families for the Hanji document suite.
+% Serif: Noto Serif CJK KR (static faces; the variable Noto Serif KR does not
+% select its bold instances under XeTeX). Sans: Pretendard. Mono: Iosevka SS14.
+% Hangul fonts are set explicitly so kotex never falls back to its defaults.
+% Pretendard has no hanja: write 한글.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hanji-fonts}[2026/11/23 Hanji fonts]
+
+\RequirePackage{kotex}% xetexko under XeTeX; loads fontspec
+
+\setmainfont{Noto Serif CJK KR}[
+  BoldFont      = {* Bold},
+  AutoFakeSlant = 0.15,
+]
+\setsansfont{Pretendard}[
+  BoldFont      = {* Bold},
+  AutoFakeSlant = 0.15,
+]
+% Ligatures off: Iosevka's contextual ligatures turn == || -> into glyphs
+% that copy, search and screen readers lose.
+\setmonofont{Iosevka SS14}[
+  Scale         = MatchLowercase,
+  BoldFont      = {* Bold},
+  RawFeature    = -calt,
+]
+
+\setmainhangulfont{Noto Serif CJK KR}[BoldFont = {* Bold}]
+\setsanshangulfont{Pretendard}[BoldFont = {* Bold}]
+\setmonohangulfont{Pretendard}[Scale = MatchLowercase]
+
+% SemiBold faces, used by subsection headings and labels.
+\newfontfamily\hanji@serifsemibold{Noto Serif CJK KR SemiBold}
+\newhangulfontfamily\hanji@serifsemiboldhangul{Noto Serif CJK KR SemiBold}
+\newfontfamily\hanji@sanssemibold{Pretendard SemiBold}
+\newhangulfontfamily\hanji@sanssemiboldhangul{Pretendard SemiBold}
+\newfontfamily\hanji@sansmedium{Pretendard Medium}
+\newhangulfontfamily\hanji@sansmediumhangul{Pretendard Medium}
+
+% Public switches.
+\newcommand\hanjiserif{\rmfamily}
+\newcommand\hanjisans{\sffamily}
+\newcommand\hanjimono{\ttfamily}
+\newcommand\hanjiserifsemibold{\hanji@serifsemibold\hanji@serifsemiboldhangul}
+\newcommand\hanjisanssemibold{\hanji@sanssemibold\hanji@sanssemiboldhangul}
+\newcommand\hanjisansmedium{\hanji@sansmedium\hanji@sansmediumhangul}
+
+\endinput

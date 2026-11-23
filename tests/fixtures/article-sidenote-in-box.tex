@@ -1,0 +1,29 @@
+% Fixture: margin notes written inside blocks must not break the build;
+% inside boxes they become footnotes.
+\providecommand\HanjiMode{light}
+\documentclass[\HanjiMode]{hanji-article}
+\title{Notes inside blocks}
+\begin{document}
+\maketitle
+\begin{finding}[With a note]
+A finding that carries a note.\sidenote{NOTE-IN-FINDING}
+\end{finding}
+\begin{prompt}[a file]
+A prompt line with a note.\sidenote{NOTE-IN-PROMPT}
+\end{prompt}
+\begin{userturn}
+A user turn with a note.\sidenote{NOTE-IN-TURN}
+\end{userturn}
+\begin{caveat}
+A caveat with an unnumbered note.\margintext{NOTE-IN-CAVEAT}
+\end{caveat}
+\begin{comparison}
+\begin{before}[a]
+Before.\sidenote{NOTE-IN-BEFORE}
+\end{before}
+\begin{after}[b]
+After.
+\end{after}
+\end{comparison}
+And a normal margin note outside any box.\sidenote{NOTE-OUTSIDE}
+\end{document}

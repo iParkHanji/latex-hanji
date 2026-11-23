@@ -1,0 +1,152 @@
+% beamerinnerthemehanji.sty — Hanji slide types and metadata.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerinnerthemehanji}[2026/11/23 v0.1 Hanji Beamer inner theme]
+\mode<presentation>
+\RequirePackage{hanji-blocks}
+\RequirePackage{booktabs}
+
+% ── Metadata (\title, \subtitle, \author, \date come from Beamer) ─────────
+\def\hanji@series{}      \newcommand\series[1]{\def\hanji@series{#1}}
+\def\hanji@version{}     \newcommand\version[1]{\def\hanji@version{#1}}
+\def\hanji@repository{}  \newcommand\repository[1]{\def\hanji@repository{#1}}
+\def\hanji@meta{}
+\newcommand\addmeta[2]{\g@addto@macro\hanji@meta{\hanji@ledgerrow{#1}{#2}}}
+\gdef\hanji@thesis{}
+\newcommand\sectionthesis[1]{\gdef\hanji@thesis{#1}}
+
+\newcommand\hanji@label{\hanjimono\fontsize{7.5pt}{9pt}\selectfont}
+\newcommand\hanji@ledgerrow[2]{%
+  {\hanji@label\color{hanjiInkSubtle}\MakeUppercase{#1}\par}%
+  {\hanjimono\fontsize{9pt}{12pt}\selectfont\color{hanjiInk}#2\par}%
+  \vspace{2mm}}
+
+\RequirePackage{etoolbox}
+
+% ── Lists ─────────────────────────────────────────────────────────────────
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\small\textbullet}}
+\setbeamertemplate{itemize subitem}{–}
+\setbeamertemplate{enumerate item}{{\hanjimono\insertenumlabel.}}
+\setbeamertemplate{blocks}[default]
+
+% ── Title slide: 70/30 split, metadata panel on the right ─────────────────
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[hanjiSurface] ([xshift=-0.3\paperwidth]current page.north east)
+      rectangle (current page.south east);
+    \fill[hanjiRule] ([xshift=-0.3\paperwidth]current page.north east)
+      rectangle ([xshift=-0.3\paperwidth+0.4pt]current page.south east);
+    \node[anchor=south west, inner sep=0pt, text width=0.3\paperwidth-16mm, align=left]
+      at ([xshift=-0.3\paperwidth+8mm, yshift=9mm]current page.south east) {%
+        \raggedright
+        \ifx\hanji@version\@empty\else\hanji@ledgerrow{Version}{\hanji@version}\fi
+        \ifx\insertdate\@empty\else\hanji@ledgerrow{Date}{\insertdate}\fi
+        \ifx\hanji@series\@empty\else\hanji@ledgerrow{Series}{\hanji@series}\fi
+        \hanji@meta};
+  \end{tikzpicture}%
+  \begin{minipage}[c][0.78\paperheight]{0.58\paperwidth}
+    \raggedright
+    \vfill
+    \ifx\hanji@series\@empty\else
+      {\hanjimono\fontsize{9pt}{11pt}\selectfont\color{hanjiAccent}\MakeUppercase{\hanji@series}\par}%
+      \vspace{4mm}%
+    \fi
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}%
+    \ifx\insertsubtitle\@empty\else
+      \vspace{3mm}{\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}%
+    \fi
+    \vspace{5mm}{\color{hanjiAccent}\rule{36mm}{1.2pt}}\par
+    \vfill
+    {\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par}%
+  \end{minipage}}
+\def\maketitle{\ifbeamer@inframe\titlepage\else
+  \begin{frame}[plain,noframenumbering]\titlepage\end{frame}\fi}
+
+% ── Agenda ────────────────────────────────────────────────────────────────
+% Each entry: number, title, dotted leader, page where the section starts.
+% Beamer passes that page as #3 of \beamer@sectionintoc; keep a copy.
+\pretocmd{\beamer@sectionintoc}{\def\hanji@tocpage{#3}}{}%
+  {\PackageWarning{beamerinnerthemehanji}{Agenda page numbers unavailable}}
+\def\hanji@tocpage{}
+\setbeamertemplate{section in toc}{%
+  {\hanjimono\color{hanjiAccent}\two@digits{\inserttocsectionnumber}}\quad
+  \inserttocsection
+  \textcolor{hanjiInkSubtle}{\dotfill}%
+  \,{\hanjimono\color{hanjiInkSubtle}\hanji@tocpage}\par}
+\setbeamertemplate{subsection in toc}{}
+\newcommand\agendaframe[1][Agenda]{%
+  \begin{frame}{#1}\vspace{4mm}\tableofcontents\end{frame}}
+
+% ── Section divider (with the thesis set by \sectionthesis, if any) ───────
+\AtBeginSection[]{%
+  \begin{frame}[plain,noframenumbering]
+    \begin{tikzpicture}[remember picture, overlay]
+      \fill[hanjiAccent] (current page.north west) rectangle ([xshift=2.5mm]current page.south west);
+    \end{tikzpicture}%
+    \vfill
+    {\hanjiserif\bfseries\fontsize{56pt}{56pt}\selectfont\color{hanjiAccent}%
+      \two@digits{\value{section}}\par}%
+    \vspace{5mm}%
+    {\hanjiserif\bfseries\fontsize{28pt}{34pt}\selectfont\color{hanjiInk}\insertsectionhead\par}%
+    \ifx\hanji@thesis\@empty\else
+      \vspace{4mm}%
+      {\hanjisans\fontsize{14pt}{20pt}\selectfont\color{hanjiInkDim}\hanji@thesis\par}%
+    \fi
+    \vfill
+  \end{frame}%
+  \gdef\hanji@thesis{}}
+
+% ── Content with a takeaway column ────────────────────────────────────────
+% \begin{withtakeaway}{takeaway text} main content \end{withtakeaway}
+\newenvironment{withtakeaway}[1]{%
+  \def\hanji@takeaway{#1}%
+  \begin{columns}[T,onlytextwidth]
+  \begin{column}{0.69\textwidth}}
+  {\end{column}%
+  \begin{column}{0.27\textwidth}
+    \begin{tcolorbox}[blanker, left=4mm, borderline west={0.4pt}{0pt}{hanjiRule}]
+      {\hanji@label\color{hanjiAccent}KEY TAKEAWAY\par}\vspace{2mm}%
+      {\hanjiserif\fontsize{13pt}{19pt}\selectfont\color{hanjiInk}\raggedright\hanji@takeaway\par}%
+    \end{tcolorbox}
+  \end{column}
+  \end{columns}}
+
+% ── One-statement highlight ───────────────────────────────────────────────
+\newcommand\highlightframe[2]{%
+  \begin{frame}[plain]
+    \vfill
+    \centering
+    {\color{hanjiRule}\rule{0.7\textwidth}{0.4pt}}\par\vspace{7mm}%
+    \begin{minipage}{0.78\textwidth}\centering
+      {\hanjiserif\fontsize{26pt}{36pt}\selectfont\color{hanjiInk}#1\par}%
+    \end{minipage}\par
+    \vspace{7mm}{\color{hanjiRule}\rule{0.7\textwidth}{0.4pt}}\par\vspace{4mm}%
+    {\hanjimono\fontsize{9pt}{11pt}\selectfont\color{hanjiInkSubtle}#2\par}%
+    \vfill
+  \end{frame}}
+
+% ── Full-bleed chart ──────────────────────────────────────────────────────
+% \chartframe{title}{badge}{content}; size plots with \hanjichartwidth/height.
+\newlength\hanjichartwidth  \setlength\hanjichartwidth{0.94\textwidth}
+\newlength\hanjichartheight \setlength\hanjichartheight{0.56\paperheight}
+\newcommand\hanji@badge[1]{%
+  \tcbox[on line, enhanced, sharp corners, colback=hanjiPaper, colframe=hanjiAccent,
+    boxrule=0.6pt, left=1.6mm, right=1.6mm, top=0.6mm, bottom=0.6mm]%
+    {\hanjimono\fontsize{11pt}{13pt}\selectfont\color{hanjiAccent}#1}}
+\newcommand\chartframe[3]{%
+  \begin{frame}{#1\hfill\hanji@badge{#2}}
+    \centering #3
+  \end{frame}}
+
+% ── Closing ───────────────────────────────────────────────────────────────
+% \closingframe[title]{\item ... \item ...}
+\newcommand\closingframe[2][Takeaways]{%
+  \begin{frame}{#1}
+    \begin{itemize}\setlength\itemsep{2mm}#2\end{itemize}
+    \vfill
+    {\hanjimono\fontsize{9pt}{12pt}\selectfont\color{hanjiInkSubtle}%
+      \hanji@repository\hfill
+      \ifx\hanji@version\@empty\else REV~\hanji@version\fi\par}%
+  \end{frame}}
+
+\mode<all>
+\endinput

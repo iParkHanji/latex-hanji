@@ -1,0 +1,24 @@
+% beamerouterthemehanji.sty — frame title with hairline, footer, margins.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerouterthemehanji}[2026/11/23 v0.1 Hanji Beamer outer theme]
+\mode<presentation>
+\setbeamersize{text margin left=12mm, text margin right=12mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{3mm}%
+  {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
+  \ifx\insertframesubtitle\@empty\else
+    \vspace{1mm}{\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}%
+      \insertframesubtitle\par}%
+  \fi
+  \vspace{2mm}{\color{hanjiRule}\hrule height 0.4pt}\vspace{1mm}}
+
+\setbeamertemplate{footline}{%
+  \usebeamerfont{footline}\usebeamercolor[fg]{footline}%
+  \hbox to \paperwidth{\hspace*{12mm}\insertshorttitle\hfill
+    \insertpagenumber~/~\insertdocumentendpage\hspace*{12mm}}%
+  \vspace*{6.5mm}}
+\mode<all>
+\endinput

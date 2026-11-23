@@ -1,0 +1,51 @@
+% Fixture: prompt excerpt across pages, callouts with/without titles, code.
+\providecommand\HanjiMode{light}
+\documentclass[\HanjiMode]{hanji-article}
+\newcommand\ruleparagraph{%
+  When a note is longer than a screen, keep its first sentence as the summary and
+  put details after it. 메모가 한 화면을 넘으면 첫 문장에 요점을 두고 자세한 내용은
+  뒤로 보낸다. A reader who stops after one line should still know what the note
+  asks for, and a reader who continues should find the reasons.\par}
+\title{Blocks I fixture}
+\begin{document}
+\maketitle
+\begin{prompt}[NOTES.md · 210 tokens]
+\subsection*{Writing notes}
+\ruleparagraph\ruleparagraph\ruleparagraph
+\begin{itemize}
+  \item Lead with the request, then the reason.
+  \item 날짜는 2026-11-23 형식으로 쓴다.
+  \item Link to a log instead of pasting it.
+  \item One idea per paragraph.
+  \item 약어는 처음 나올 때 풀어 쓴다.
+  \item End with what happens next.
+\end{itemize}
+\ruleparagraph\ruleparagraph\ruleparagraph\ruleparagraph\ruleparagraph
+\ruleparagraph\ruleparagraph\ruleparagraph\ruleparagraph\ruleparagraph
+\ruleparagraph\ruleparagraph\ruleparagraph\ruleparagraph\ruleparagraph
+\end{prompt}
+
+\begin{finding}[첫 문장 First line]
+Notes that led with the request were answered sooner.
+\end{finding}
+\begin{finding}
+A finding without a title.
+\end{finding}
+\begin{caveat}[Long sessions]
+A note pasted into chat loses its headings.
+\end{caveat}
+\begin{caveat}
+A caveat without a title.
+\end{caveat}
+\begin{method}[Measurement]
+Each variant ran four times with the same seed; medians are reported.
+\end{method}
+\begin{method}
+A method note without a title.
+\end{method}
+
+\begin{hanjicode}[shell]
+# 테스트 하나만 실행한다 — run one test file
+pytest tests/test_parser.py -q
+\end{hanjicode}
+\end{document}

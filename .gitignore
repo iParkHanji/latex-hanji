@@ -1,0 +1,12 @@
+*.aux
+*.log
+*.out
+*.toc
+*.pdf
+!docs/**/*.pdf
+build/
+*.fls
+*.fdb_latexmk
+*.xdv
+.superpowers/
+__pycache__/

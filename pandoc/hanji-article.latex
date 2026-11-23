@@ -1,0 +1,33 @@
+% pandoc template for hanji-article. Use with pandoc/hanji-blocks.lua.
+% Metadata: title subtitle author date series version license shorttitle
+%           abstract metrics[{value,label}] meta[{key,value}] mode
+\providecommand\HanjiMode{$if(mode)$$mode$$else$light$endif$}
+\documentclass[\HanjiMode]{hanji-article}
+\usepackage{hanji-pandoc}
+$if(highlighting-macros)$
+$highlighting-macros$
+$endif$
+$for(header-includes)$
+$header-includes$
+$endfor$
+\title{$title$}
+$if(subtitle)$\subtitle{$subtitle$}$endif$
+$if(series)$\series{$series$}$endif$
+\author{$for(author)$$author$$sep$ \and $endfor$}
+$if(date)$\date{$date$}$endif$
+$if(version)$\version{$version$}$endif$
+$if(license)$\license{$license$}$endif$
+$if(shorttitle)$\shorttitle{$shorttitle$}$endif$
+$if(abstract)$\abstracttext{$abstract$}$endif$
+$for(metrics)$
+\addmetric{$metrics.value$}{$metrics.label$}
+$endfor$
+$for(meta)$
+\addmeta{$meta.key$}{$meta.value$}
+$endfor$
+\begin{document}
+$if(title)$
+\maketitle
+$endif$
+$body$
+\end{document}

@@ -1,0 +1,10 @@
+% Fixture: an unbreakable box taller than the page must not make XeLaTeX
+% loop forever (it may overflow the page, as in standard LaTeX).
+\providecommand\HanjiMode{light}
+\documentclass[\HanjiMode]{hanji-article}
+\title{Tall content must finish}
+\begin{document}
+\maketitle
+\noindent\rule{20mm}{1.5\textheight}
+After the tall box.
+\end{document}

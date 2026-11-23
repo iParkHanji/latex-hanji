@@ -1,0 +1,162 @@
+% Sample article for latex-hanji. Every number in it is illustrative.
+% Build:  bin/hanji-export examples/article.tex   (or xelatex + bibtex + xelatex ×2)
+\providecommand\HanjiMode{light}
+\documentclass[\HanjiMode]{hanji-article}
+
+\title{Where a rule sits}
+\subtitle{One formatting rule, two placements, three wordings}
+\series{Illustrative sample — numbers are not from a real run}
+\author{Kay Park}
+\date{2026-11-23}
+\version{v0.1}
+\license{MIT}
+\shorttitle{Where a rule sits}
+\addmeta{Template}{latex-hanji}
+\addmeta{Data}{illustrative}
+\addmetric{−62\%}{rule tokens}
+\addmetric{+31 pp}{clean diffs}
+\addmetric{12}{turns it held}
+\addmetric{5×}{runs per variant}
+\abstracttext{An agent reads its instructions as one long context: system prompt,
+  instruction files, skills, memory and the output of earlier tool calls. This
+  sample follows a single rule — keep formatting changes to the lines you
+  touched — through that context: where it sat, what the agent did, how the
+  rule was rewritten and how the change was measured. The numbers are invented
+  to exercise the template; the method is the point.}
+
+\begin{document}
+\maketitle
+
+\section{The question}
+An instruction file is read, but not every line of it is acted on. A rule
+competes with everything else the agent sees, and it is seen from a particular
+distance: the context grows with each tool call, and the rule slides further
+back.\sidenote{Distance here means how much text sits between the rule and the
+moment the agent acts, not the rule's line number.} This sample asks a narrow
+question: does a rule hold better when it is written as a trigger and placed
+next to the tool it governs?
+
+이 예시는 규칙 하나만 다룬다. 고친 줄만 정리하고 나머지 코드는 건드리지 말라는
+규칙이다. 같은 내용이라도 어디에, 어떤 문장으로 두느냐에 따라 지켜지는 정도가
+달라지는지를 본다.
+
+\section{The rule as written}
+The rule sits in the middle of a project's style notes, after naming
+conventions and before notes on tests.
+
+\begin{prompt}[STYLE.md · 87 tokens]
+\subsubsection*{Diffs}
+Keep diffs easy to review. Broad formatting changes bury the real change, so
+where you can, try not to reformat code your change does not touch, and save
+unrelated clean-ups for a separate commit.
+
+\begin{itemize}
+  \item Name things after what they hold, not how they are computed.
+  \item 리뷰어가 읽을 변경만 남긴다. 정리 작업은 따로 커밋한다.
+  \item Leave tests next to the code they cover.
+\end{itemize}
+\end{prompt}
+
+Nothing in it is wrong. But \emph{where you can}, \emph{try not to} and
+\emph{save for later} each hand the decision back to the agent, at the moment
+it has just finished the real work.\sidenote{Three soft phrases means three
+judgements, made again on every edit.}
+
+\section{What the agent did}
+The request is small. The answer is correct. The diff is not.
+
+\begin{userturn}
+report.py에서 build\_report의 반환 타입 하나만 고쳐 줘.
+\end{userturn}
+\begin{assistantturn}
+I changed the return type of build\_report. I will run the formatter so the
+file stays consistent.
+\end{assistantturn}
+\begin{toolcall}
+fmt src/report.py
+\end{toolcall}
+\begin{toolresult}[badge={← OK · 1 file}]
+reformatted src/report.py
+213 lines changed
+\end{toolresult}
+
+\begin{finding}[Distance]
+The agent had read the rule. By the time it ran the formatter, the rule was
+several tool results back, and \emph{try not to} did not stop a whole-file
+run.
+\end{finding}
+
+\section{Rewriting the rule}
+The rewrite turns the preference into a trigger with an action anyone could
+check, and moves it next to the formatter's entry in the tool notes.
+
+\begin{comparison}
+\begin{before}[v1 · prose, middle of file]
+Keep diffs easy to review. \removed{Where you can, try not to reformat code
+your change does not touch,} and save unrelated clean-ups for later.
+\end{before}
+\begin{after}[v2 · trigger, next to the tool]
+Before running the formatter, \added{pass it only the line ranges you
+changed}. A whole-file run needs the user's request.
+\end{after}
+\end{comparison}
+
+\begin{method}[How the variants were compared]
+Each variant ran the same 24 small editing tasks five times with the same model
+settings. An edit counts as clean when its diff stays inside the lines the task
+required. The figures below are illustrative.
+\end{method}
+
+\section{Measuring it}
+Table~\ref{tab:variants} adds a third variant that keeps the prose but moves it
+next to the tool.
+
+\begin{hanjitable}{Three versions of one rule (illustrative).}{tab:variants}
+  \begin{tabular}{lNNl}
+    \toprule
+    Variant & Rule tokens & Clean diffs & \\
+    \midrule
+    v1 · prose, middle        & 87 & 58\% & \sparkbar{0.58}{1} \\
+    v1b · prose, by the tool  & 87 & 71\% & \sparkbar{0.71}{1} \\
+    v2 · trigger, by the tool & 33 & 89\% & \sparkbar{0.89}{1} \\
+    \bottomrule
+  \end{tabular}
+\end{hanjitable}
+
+Moving the prose helps; rewriting it helps more, and the gap widens as the
+session grows (Figure~\ref{fig:turns}). The chart is drawn with
+pgfplots~\cite{pgfplots}; the boxes on these pages come from
+tcolorbox~\cite{tcolorbox}.
+
+\begin{hanjifigure}{Clean diffs by turn in the session (illustrative).}{fig:turns}
+  \begin{tikzpicture}
+    \begin{axis}[width=\linewidth, height=55mm, xlabel={Turn}, ylabel={Clean diffs (\%)},
+        ymin=40, ymax=100, xtick={2,4,6,8,10,12}, legend pos=south west]
+      \addplot coordinates {(2,93) (4,91) (6,90) (8,90) (10,89) (12,88)};
+      \addplot coordinates {(2,84) (4,80) (6,77) (8,74) (10,71) (12,69)};
+      \addplot coordinates {(2,79) (4,73) (6,67) (8,62) (10,58) (12,55)};
+      \legend{v2 · trigger, v1b · prose by the tool, v1 · prose middle}
+    \end{axis}
+  \end{tikzpicture}
+\end{hanjifigure}
+
+\begin{caveat}[When the user asks]
+A whole-file format is sometimes the request. The trigger says so in its second
+sentence; without that, the rule would block legitimate work.
+\end{caveat}
+
+\section{What to take from it}
+Write a rule as a trigger with an action someone could check. Put it where the
+agent reads last before it acts. Then measure, because the effect depends on
+the agent, the task and the length of the session.
+
+The measurement loop for this sample is two commands:
+
+\begin{hanjicode}[shell]
+# 변형 하나를 24개 과제에 다섯 번씩 돌린다 — run one variant
+make measure VARIANT=trigger RUNS=5
+make report > results/trigger.txt
+\end{hanjicode}
+
+\bibliography{references}
+\end{document}

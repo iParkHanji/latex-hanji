@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# hanji-export — build a PDF from .tex, .md or .org with the Hanji suite.
+#
+#   hanji-export INPUT [--beamer] [--mode light|dark|print] [--output PATH]
+#
+# .tex  → XeLaTeX (two passes; with \bibliography, BibTeX and a third pass)
+# .md   → pandoc (pandoc/hanji-*.latex + pandoc/hanji-blocks.lua) → XeLaTeX
+# .org  → Emacs batch (emacs/hanji-ox.el) → XeLaTeX
+# Everything is built in a temporary folder; only the PDF is copied out
+# (default: next to INPUT).
+set -euo pipefail
+
+self="${BASH_SOURCE[0]}"
+while [[ -L "$self" ]]; do  # follow links, e.g. ~/.local/bin/hanji-export
+  dir="$(cd -P "$(dirname "$self")" && pwd)"
+  self="$(readlink "$self")"
+  [[ "$self" == /* ]] || self="$dir/$self"
+done
+repo="$(cd -P "$(dirname "$self")/.." && pwd)"
+
+usage() { sed -n '3,4p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+input="" beamer=0 mode="" output=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --beamer) beamer=1; shift ;;
+    --mode)   mode="${2:-}"; shift 2 ;;
+    --output) output="${2:-}"; shift 2 ;;
+    -h|--help) usage 0 ;;
+    -*) echo "hanji-export: unknown option $1" >&2; usage 2 ;;
+    *)  input="$1"; shift ;;
+  esac
+done
+[[ -n "$input" && -f "$input" ]] || { echo "hanji-export: no input file" >&2; usage 2; }
+case "$mode" in ""|light|dark|print) ;; *) echo "hanji-export: mode must be light, dark or print" >&2; exit 2 ;; esac
+
+indir="$(cd "$(dirname "$input")" && pwd)"
+name="$(basename "${input%.*}")"
+ext="${input##*.}"
+output="${output:-$indir/$name.pdf}"
+build="$(mktemp -d "${TMPDIR:-/tmp}/hanji-export.XXXXXX")"
+trap 'rm -rf "$build"' EXIT
+
+case "$ext" in
+  tex) tex="$indir/$name.tex" ;;
+  md)
+    tex="$build/$name.tex"
+    template="hanji-article.latex"; to=(-t latex)
+    if (( beamer )); then template="hanji-beamer.latex"; to=(-t beamer --slide-level 2); fi
+    # Run from the input's folder so a relative bibliography: path resolves.
+    (cd "$indir" && pandoc "$name.md" -s "${to[@]}" --template "$repo/pandoc/$template" \
+      --lua-filter "$repo/pandoc/hanji-blocks.lua" --citeproc \
+      --from markdown+fenced_divs+bracketed_spans \
+      ${mode:+-M mode="$mode"} -o "$tex")
+    ;;
+  org)
+    command -v emacs >/dev/null || { echo "hanji-export: emacs not found" >&2; exit 1; }
+    lisp_beamer="nil"; (( beamer )) && lisp_beamer="t"
+    lisp_mode="nil"; [[ -n "$mode" ]] && lisp_mode="\"$mode\""
+    tex="$(emacs --batch -Q -l "$repo/emacs/hanji-ox.el" \
+      --eval "(princ (hanji-ox-export \"$(cd "$indir" && pwd)/$name.org\" $lisp_beamer $lisp_mode \"$build\"))" \
+      2>"$build/emacs.log")" || { cat "$build/emacs.log" >&2; exit 1; }
+    ;;
+  *) echo "hanji-export: unsupported input .$ext (use .tex, .md or .org)" >&2; exit 2 ;;
+esac
+
+export TEXINPUTS="$repo/tex//:${TEXINPUTS:-}"
+# A runaway build stops after HANJI_TIMEOUT seconds (default 300) when
+# timeout(1) is available.
+guard=()
+for t in timeout gtimeout; do
+  command -v "$t" >/dev/null && { guard=("$t" "${HANJI_TIMEOUT:-300}"); break; }
+done
+job="$name"
+run_tex=("\\input{$tex}")
+[[ -n "$mode" ]] && run_tex=("\\def\\HanjiMode{$mode}\\input{$tex}")
+passes=2
+for pass in 1 2 3; do
+  (( pass > passes )) && break
+  if ! (cd "$indir" && "${guard[@]}" xelatex -halt-on-error -interaction=nonstopmode \
+        -jobname="$job" -output-directory="$build" "${run_tex[@]}") >"$build/pass$pass.txt" 2>&1; then
+    grep -A4 '^!' "$build/$job.log" >&2 || tail -20 "$build/pass$pass.txt" >&2
+    exit 1
+  fi
+  # References: BibTeX once after the first pass, then two more passes.
+  if (( pass == 1 )) && grep -q '\\bibdata' "$build/$job.aux" 2>/dev/null; then
+    (cd "$build" && BIBINPUTS="$indir:${BIBINPUTS:-}" bibtex "$job") >"$build/bibtex.txt" 2>&1 \
+      || { tail -5 "$build/bibtex.txt" >&2; exit 1; }
+    passes=3
+  fi
+done
+mkdir -p "$(dirname "$output")"
+cp "$build/$job.pdf" "$output"
+echo "hanji-export: $output"

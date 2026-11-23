@@ -1,0 +1,40 @@
+% beamerthemehanji.sty — the Hanji Beamer theme ("교본" design).
+%
+%   \documentclass[aspectratio=169]{beamer}
+%   \usetheme[light|dark|print]{hanji}          (default: light)
+%
+% Slide types: \maketitle, \agendaframe, \sectionthesis + \section (divider),
+% withtakeaway, comparison, \highlightframe, \chartframe, \closingframe.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemehanji}[2026/11/23 v0.1 Hanji Beamer theme]
+\mode<presentation>
+
+\def\hanji@mode{light}
+\DeclareOptionBeamer{light}{\def\hanji@mode{light}}
+\DeclareOptionBeamer{dark}{\def\hanji@mode{dark}}
+\DeclareOptionBeamer{print}{\def\hanji@mode{print}}
+\ProcessOptionsBeamer
+% A predefined \HanjiMode (set by hanji-export --mode) wins over the option.
+\@ifundefined{HanjiMode}{}{\edef\hanji@mode{\HanjiMode}}
+
+% Block sizes on slides (hanji-blocks reads these with \providecommand).
+\newcommand\hanjiblocklabelfont{\hanjimono\fontsize{8pt}{10pt}\selectfont}
+\newcommand\hanjiblockfont{\hanjisans\fontsize{11pt}{15pt}\selectfont}
+\newcommand\hanjicalloutfont{\hanjisans\fontsize{11pt}{15pt}\selectfont}
+\newcommand\hanjicodefont{\hanjimono\fontsize{10pt}{13.5pt}\selectfont}
+\newcommand\hanjiturnfont{\hanjisans\fontsize{11pt}{15pt}\selectfont}
+\newcommand\hanjiturnserif{\hanjiserif\fontsize{11.5pt}{16pt}\selectfont}
+\newcommand\hanjiturngutter{24mm}
+\newcommand\hanjiblockskip{2.5mm}
+\newcommand\hanjiturnskip{1.5mm}
+
+% Frames are top-aligned unless a frame asks for [c].
+\beamer@centeredfalse
+
+\usecolortheme[\hanji@mode]{hanji}
+\usefonttheme{hanji}
+\useoutertheme{hanji}
+\useinnertheme{hanji}
+
+\mode<all>
+\endinput

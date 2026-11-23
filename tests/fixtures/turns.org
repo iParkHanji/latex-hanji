@@ -1,0 +1,10 @@
+#+title: Verbatim turns in Org
+#+begin_toolcall
+echo ${HOME} && awk '{print $1}' notes.txt
+find . -name '*.tmp' -exec rm {} \;
+#+end_toolcall
+#+begin_toolresult
+$ ls -1
+first-line
+second-line
+#+end_toolresult

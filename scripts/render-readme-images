@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Regenerate docs/images/ from the sample article and deck. Never edit the
+# PNGs by hand: change the samples or the templates and run this again.
+set -euo pipefail
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+out="$repo/docs/images"
+build="$(mktemp -d "${TMPDIR:-/tmp}/hanji-readme.XXXXXX")"
+trap 'rm -rf "$build"' EXIT
+mkdir -p "$out"
+rm -f "$out"/*.png
+for mode in light dark; do
+  "$repo/bin/hanji-export" "$repo/examples/article.tex" --mode "$mode" --output "$build/article-$mode.pdf" >/dev/null
+  "$repo/bin/hanji-export" "$repo/examples/deck.tex" --mode "$mode" --output "$build/deck-$mode.pdf" >/dev/null
+done
+page() {  # page PDF N NAME
+  pdftoppm -r 110 -png -singlefile -f "$2" -l "$2" "$1" "$out/$3"
+}
+page "$build/article-light.pdf" 1 article-light-p1
+page "$build/article-light.pdf" 2 article-light-p2
+page "$build/article-light.pdf" 3 article-light-p3
+page "$build/article-dark.pdf"  2 article-dark-p2
+for n in 1 4 5 7 10; do page "$build/deck-light.pdf" "$n" "deck-light-$(printf %02d "$n")"; done
+page "$build/deck-dark.pdf" 5 deck-dark-05
+page "$build/deck-dark.pdf" 10 deck-dark-10
+ls "$out"

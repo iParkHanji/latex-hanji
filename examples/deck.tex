@@ -1,0 +1,98 @@
+% Sample deck for latex-hanji. Every number in it is illustrative.
+% Build:  bin/hanji-export examples/deck.tex   (or xelatex twice)
+\providecommand\HanjiMode{light}
+\documentclass[aspectratio=169]{beamer}
+\usetheme[\HanjiMode]{hanji}
+
+\title{Where a rule sits}
+\subtitle{One formatting rule, two placements, three wordings}
+\series{Illustrative sample}
+\author{Kay Park}
+\date{2026-11-23}
+\version{v0.1}
+\addmeta{Data}{illustrative}
+\repository{github.com/iParkHanji/latex-hanji}
+
+\begin{document}
+\maketitle
+\agendaframe
+
+\sectionthesis{Read is not the same as followed.}
+\section{The rule}
+
+\begin{frame}{The rule as written}
+  \begin{withtakeaway}{Soft wording hands the choice back to the agent.}
+    \begin{prompt}[STYLE.md · 87 tokens]
+      Where you can, try not to reformat code your change does not touch.
+    \end{prompt}
+    \begin{finding}[Distance]
+      The rule sat mid-file, far from the formatter's notes.
+    \end{finding}
+  \end{withtakeaway}
+\end{frame}
+
+\begin{frame}[fragile]{What the agent did}
+\begin{userturn}
+report.py에서 반환 타입 하나만 고쳐 줘.
+\end{userturn}
+\begin{assistantturn}
+Fixed the return type. Running the formatter to keep the file consistent.
+\end{assistantturn}
+\begin{toolcall}
+fmt src/report.py
+\end{toolcall}
+\begin{toolresult}[badge={← OK}]
+213 lines changed
+\end{toolresult}
+\end{frame}
+
+\sectionthesis{A trigger with a checkable action, next to the tool.}
+\section{The rewrite}
+
+\begin{frame}{Before and after}
+  \begin{comparison}
+    \begin{before}[v1 · prose, middle]
+      Keep diffs easy to review. \removed{Where you can, try not to reformat
+      untouched code.}
+    \end{before}
+    \begin{after}[v2 · trigger, by the tool]
+      Before formatting, \added{pass only the line ranges you changed}.
+    \end{after}
+  \end{comparison}
+\end{frame}
+
+\begin{frame}{Three versions of one rule}
+  \centering\small
+  \begin{tabular}{lNNl}
+    \toprule
+    Variant & Rule tokens & Clean diffs & \\
+    \midrule
+    v1 · prose, middle        & 87 & 58\% & \sparkbar[24mm]{0.58}{1} \\
+    v1b · prose, by the tool  & 87 & 71\% & \sparkbar[24mm]{0.71}{1} \\
+    v2 · trigger, by the tool & 33 & 89\% & \sparkbar[24mm]{0.89}{1} \\
+    \bottomrule
+  \end{tabular}\par\vspace{3mm}
+  \begin{method}[Comparison]
+    24 tasks × 5 runs per variant. Illustrative numbers.
+  \end{method}
+\end{frame}
+
+\highlightframe{Where a rule sits matters as much as how it is worded.}{Illustrative sample}
+
+\chartframe{Clean diffs by turn}{+33 pp at turn 12}{%
+  \begin{tikzpicture}
+    \begin{axis}[width=\hanjichartwidth, height=\hanjichartheight,
+        xlabel={Turn (illustrative)}, ylabel={Clean diffs (\%)},
+        ymin=40, ymax=100, xtick={2,4,6,8,10,12}, legend pos=south west]
+      \addplot coordinates {(2,93) (4,91) (6,90) (8,90) (10,89) (12,88)};
+      \addplot coordinates {(2,84) (4,80) (6,77) (8,74) (10,71) (12,69)};
+      \addplot coordinates {(2,79) (4,73) (6,67) (8,62) (10,58) (12,55)};
+      \legend{v2 · trigger, v1b · prose by the tool, v1 · prose middle}
+    \end{axis}
+  \end{tikzpicture}}
+
+\closingframe{%
+  \item Write rules as triggers someone could check.
+  \item Put them next to the tool they govern.
+  \item Measure; the effect depends on the session.}
+\end{document}

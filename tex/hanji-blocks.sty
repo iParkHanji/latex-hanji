@@ -1,0 +1,293 @@
+% hanji-blocks.sty — content environments shared by hanji-article and the
+% hanji Beamer theme: prompt excerpts, callouts, code, transcript turns,
+% before/after comparisons, diff marks, sparkbars and the chart cycle list.
+%
+% Colour rule (spec §5): text on hanjiSurface uses the *OnSurface roles;
+% hanjiCard carries ink only; accent text sits on the page or hanjiPaper.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hanji-blocks}[2026/11/23 v0.1 Hanji content blocks]
+
+\RequirePackage{hanji-colors}
+\RequirePackage{hanji-fonts}
+\RequirePackage[most]{tcolorbox}
+% fvextra loads lineno, which replaces LaTeX's output routine; then any box
+% taller than a page makes XeLaTeX loop until 65,536 pages. fvextra never
+% uses lineno, so mark it as loaded. (A document cannot load lineno itself.)
+\@ifpackageloaded{lineno}{}{\@namedef{ver@lineno.sty}{1900/01/01 (kept out by hanji)}}
+\RequirePackage{fvextra}
+\RequirePackage[normalem]{ulem}
+\RequirePackage{tikz}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% Sizes per medium. The Beamer theme redefines these.
+\providecommand\hanjiblocklabelfont{\hanjimono\fontsize{7.5pt}{10pt}\selectfont}
+\providecommand\hanjiblockfont{\hanjisans\fontsize{10pt}{15.5pt}\selectfont}
+\providecommand\hanjicalloutfont{\hanjisans\fontsize{9.5pt}{14.5pt}\selectfont}
+\providecommand\hanjicodefont{\hanjimono\fontsize{9pt}{13.5pt}\selectfont}
+\providecommand\hanjiturnfont{\hanjisans\fontsize{10pt}{15pt}\selectfont}
+\providecommand\hanjiturnserif{\hanjiserif\fontsize{10.5pt}{16pt}\selectfont}
+\providecommand\hanjiturngutter{25mm}
+\providecommand\hanjiblockskip{1.2em}
+\providecommand\hanjiturnskip{0.6em}
+
+% Margin notes cannot be placed from inside a box; there they become footnotes.
+\newcommand\hanji@notesasfootnotes{\let\sidenote\footnote\let\margintext\footnote}
+\tcbset{
+  hanji/base/.style={
+    code={\hanji@notesasfootnotes},
+    enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
+    parbox=false,
+    coltext=hanjiInk, before skip=\hanjiblockskip, after skip=\hanjiblockskip,
+  },
+}
+
+% Inside surface-coloured boxes links use a colour that passes 4.5:1 there
+% (the accent does not on hanjiSurface).
+\newcommand\hanji@surfacelinks{%
+  \def\@linkcolor{hanjiBlueOnSurface}\def\@urlcolor{hanjiBlueOnSurface}%
+  \def\@citecolor{hanjiBlueOnSurface}\def\@filecolor{hanjiBlueOnSurface}}
+
+% Undo paragraph shape leaking in from the surroundings (e.g. \centering
+% sets \parfillskip to 0pt, which spreads a box's last line).
+\newcommand\hanji@resetpar{\leftskip=0pt \parfillskip=0pt plus 1fil\relax}
+
+% ── Prompt excerpt ────────────────────────────────────────────────────────
+% \begin{prompt}[STYLE.md · 87 tokens] ... \end{prompt}
+% Brightest paper, double left rule, label line on top; may run for pages.
+\newtcolorbox{prompt}[1][]{hanji/base,
+  colback=hanjiPaper,
+  borderline west={1.5pt}{0pt}{hanjiAccent},
+  borderline west={0.4pt}{3pt}{hanjiRule},
+  left=7mm, right=5mm, top=3mm, bottom=3.5mm,
+  fontupper=\hanjiblockfont,
+  before upper={\hanji@resetpar
+    {\hanjiblocklabelfont\color{hanjiAccent}PROMPT EXCERPT%
+     \if\relax\detokenize{#1}\relax\else\ \textperiodcentered\ #1\fi\par}%
+    \vspace{1.5mm}},
+}
+
+% ── Callouts ──────────────────────────────────────────────────────────────
+% \begin{finding}[title] ... \end{finding}   (also caveat, method)
+\newcommand\hanji@calloutlabel[4]{% colour, symbol, word, title
+  \hanji@resetpar\begingroup\color{#1}\hanjiblocklabelfont #2\ #3%
+   \if\relax\detokenize{#4}\relax\else\ \textperiodcentered\ #4\fi\par\endgroup
+  \vspace{1mm}}
+\newtcolorbox{finding}[1][]{hanji/base,
+  colback=hanjiSurface, code={\hanji@surfacelinks},
+  borderline west={2pt}{0pt}{hanjiBlue},
+  left=5mm, right=4mm, top=2.5mm, bottom=2.5mm,
+  fontupper=\hanjicalloutfont,
+  before upper={\hanji@calloutlabel{hanjiBlueOnSurface}{◆}{FINDING}{#1}},
+}
+\newtcolorbox{caveat}[1][]{hanji/base,
+  colback=hanjiSurface, code={\hanji@surfacelinks},
+  borderline west={1pt}{0pt}{hanjiOrange},
+  borderline west={1pt}{2pt}{hanjiOrange},
+  left=5mm, right=4mm, top=2.5mm, bottom=2.5mm,
+  fontupper=\hanjicalloutfont,
+  before upper={\hanji@calloutlabel{hanjiOrangeOnSurface}{▲}{CAVEAT}{#1}},
+}
+\newtcolorbox{method}[1][]{hanji/base,
+  colback=hanjiSurface, code={\hanji@surfacelinks},
+  borderline west={1pt}{0pt}{hanjiCyan, dashed},
+  left=5mm, right=4mm, top=2.5mm, bottom=2.5mm,
+  fontupper=\hanjicalloutfont,
+  before upper={\hanji@calloutlabel{hanjiCyanOnSurface}{§}{METHOD}{#1}},
+}
+
+% ── Code ──────────────────────────────────────────────────────────────────
+% \begin{hanjicode}[label] verbatim lines \end{hanjicode}
+\tcbset{hanji/code/.style={hanji/base,
+  colback=hanjiCard,
+  borderline north={0.4pt}{0pt}{hanjiRule},
+  borderline south={0.4pt}{0pt}{hanjiRule},
+  left=4mm, right=4mm, top=2mm, bottom=2mm,
+}}
+\newenvironment{hanjicode}[1][]{%
+  \def\hanji@codelabel{#1}%
+  \VerbatimEnvironment
+  \begin{tcolorbox}[hanji/code,
+      overlay={\ifx\hanji@codelabel\@empty\else
+        \node[anchor=north east, inner sep=1.5mm, text=hanjiInkDim,
+              font=\hanjiblocklabelfont] at (frame.north east) {\hanji@codelabel};\fi}]%
+  \begin{Verbatim}[fontsize=\hanjicodefont, formatcom=\color{hanjiInk},
+      breaklines=true, breakanywhere=true]}
+  {\end{Verbatim}\end{tcolorbox}}
+% \begin{hanjicode*}[label] ... \end{hanjicode*}: same, with line numbers.
+\newenvironment{hanjicode*}[1][]{%
+  \def\hanji@codelabel{#1}%
+  \VerbatimEnvironment
+  \begin{tcolorbox}[hanji/code, left=9mm,
+      overlay={\ifx\hanji@codelabel\@empty\else
+        \node[anchor=north east, inner sep=1.5mm, text=hanjiInkDim,
+              font=\hanjiblocklabelfont] at (frame.north east) {\hanji@codelabel};\fi}]%
+  \begin{Verbatim}[fontsize=\hanjicodefont, formatcom=\color{hanjiInk},
+      breaklines=true, breakanywhere=true, numbers=left, numbersep=4mm,
+      numberblanklines=false]}
+  {\end{Verbatim}\end{tcolorbox}}
+\renewcommand\theFancyVerbLine{{\hanjimono\fontsize{7.5pt}{10pt}\selectfont
+  \color{hanjiInkDim}\arabic{FancyVerbLine}}}
+
+% Tables: text in Pretendard; column type N sets numbers in Iosevka, right.
+\RequirePackage{array}
+\RequirePackage{etoolbox}
+\newcolumntype{N}{>{\hanjimono}r}
+\AtBeginEnvironment{tabular}{\hanjisans}
+\AtBeginEnvironment{longtable}{\hanjisans}
+
+% ── Transcript turns ──────────────────────────────────────────────────────
+% userturn, assistantturn, toolcall, toolresult[badge]. Each role differs by
+% badge shape and rule style, so turns stay distinct in black and white.
+\tcbset{hanji/turn/.style={hanji/base,
+  before skip=\hanjiturnskip, after skip=\hanjiturnskip,
+  left=\hanjiturngutter, right=3mm, top=1.6mm, bottom=1.6mm,
+}}
+% \hanji@badge{tikz node style}{text}: badge in the left gutter, first line.
+\newcommand\hanji@badgeoverlay[2]{%
+  \node[anchor=north west, inner xsep=1.6mm, inner ysep=0.9mm,
+        font=\hanjiblocklabelfont, #1] at ([xshift=2.5mm, yshift=-1.6mm]frame.north west) {#2};}
+\newtcolorbox{userturn}{hanji/turn,
+  colback=hanjiPage,
+  fontupper=\hanjiturnfont\hanjisansmedium\color{hanjiInk},
+  before upper=\hanji@resetpar,
+  overlay unbroken and first={\hanji@badgeoverlay
+    {draw=hanjiBlue, line width=0.8pt, rounded corners=1.6mm, text=hanjiBlue}{USER}},
+}
+\newtcolorbox{assistantturn}{hanji/turn,
+  colback=hanjiPage,
+  fontupper=\hanjiturnserif\color{hanjiInk},
+  before upper=\hanji@resetpar,
+  overlay unbroken and first={\hanji@badgeoverlay
+    {fill=hanjiInk, text=hanjiPage}{ASSISTANT}},
+}
+% Tool calls and results are verbatim: every character and line break of a
+% command or its output is kept (${HOME}, {print $1}, {} \;, a leading $ or #).
+% Write the body flush left. In Beamer, the frame needs [fragile].
+\tcbset{
+  hanji/toolcall/.style={hanji/turn,
+    colback=hanjiPage,
+    borderline west={0.8pt}{0pt}{hanjiOrange, dashed},
+    before upper=\hanji@resetpar,
+    overlay unbroken and first={\hanji@badgeoverlay
+      {text=hanjiOrange}{[CALL →]}}},
+  hanji/toolresult/.style={hanji/turn,
+    colback=hanjiSurface, code={\hanji@surfacelinks},
+    borderline west={1pt}{0pt}{hanjiGreen, dotted},
+    before upper=\hanji@resetpar,
+    overlay unbroken and first={\hanji@badgeoverlay
+      {text=hanjiGreenOnSurface}{[\hanji@resultbadge]}}},
+}
+% Options go through \fvset (local to the box) so that Verbatim itself reads
+% any [key=value] the author put on the \begin line, e.g. [badge={...}].
+\newcommand\hanji@turnverbatim{%
+  \fvset{fontsize=\hanjicodefont, formatcom=\color{hanjiInk},
+    breaklines=true, breakanywhere=true}%
+  \begin{Verbatim}}
+% The result badge is a Verbatim key, read from the \begin line itself:
+%   \begin{toolresult}[badge={← EXIT 2}]
+% (an ordinary optional argument would make LaTeX read the first output line
+% too early). It is global because the box draws its badge after the body.
+\define@key{FV}{badge}{\gdef\hanji@resultbadge{#1}}
+\NewDocumentEnvironment{toolcall}{}
+  {\VerbatimEnvironment\begin{tcolorbox}[hanji/toolcall]\hanji@turnverbatim}
+  {\end{Verbatim}\end{tcolorbox}}
+\NewDocumentEnvironment{toolresult}{}
+  {\gdef\hanji@resultbadge{← OK}%
+   \VerbatimEnvironment\begin{tcolorbox}[hanji/toolresult]\hanji@turnverbatim}
+  {\end{Verbatim}\end{tcolorbox}}
+
+% ── Before → after comparison ─────────────────────────────────────────────
+% \begin{comparison} \begin{before}[label]..\end{before}
+%                    \begin{after}[label]..\end{after} \end{comparison}
+% Full measure in the article (text + margin), text width on slides.
+\newsavebox\hanji@compbox
+\newlength\hanji@compwidth
+\newif\ifhanji@stacked
+\NewDocumentEnvironment{comparison}{+b}{%
+  \par\addvspace{0.8em}%
+  \@ifundefined{hanjifullwidth}%
+    {\setlength\hanji@compwidth{\linewidth}}%
+    {\setlength\hanji@compwidth{\hanjifullwidth}}%
+  \sbox\hanji@compbox{\begin{minipage}{\hanji@compwidth}%
+    \begin{tcbraster}[raster columns=2, raster equal height=rows,
+        raster column skip=5mm, raster before skip=0pt, raster after skip=0pt]
+      #1%
+    \end{tcbraster}\end{minipage}}%
+  \ifdim\dimexpr\ht\hanji@compbox+\dp\hanji@compbox\relax>0.8\textheight
+    % Too tall for one page: stack before over after, each free to break.
+    \begingroup\hanji@stackedtrue#1\endgroup
+  \else
+    % Full measure reaches into the margin column: keep margin notes out of it.
+    \ifdefined\blockmargin\@ifundefined{hanjifullwidth}{}{\blockmargin}\fi
+    \noindent\makebox[\linewidth][l]{\usebox\hanji@compbox}%
+    \par\ifdefined\unblockmargin\@ifundefined{hanjifullwidth}{}{\unblockmargin}\fi
+  \fi
+  \par\addvspace{0.8em}}{}
+\tcbset{hanji/side/.style={code={\hanji@notesasfootnotes}, enhanced, sharp corners,
+  /utils/exec={\ifhanji@stacked\pgfkeysalso{/tcb/breakable, /tcb/before skip=2mm, /tcb/after skip=2mm}\fi},
+  colback=hanjiPaper, colframe=hanjiRule, boxrule=0.4pt,
+  coltext=hanjiInk, fontupper=\hanjiblockfont\raggedright,
+  left=3.5mm, right=3.5mm, top=2.5mm, bottom=3mm,
+}}
+\newcommand\hanji@sidelabel[3]{% colour, symbol+word, label
+  \hanji@resetpar\begingroup\color{#1}\hanjiblocklabelfont #2%
+  \if\relax\detokenize{#3}\relax\else\ \textperiodcentered\ #3\fi\par\endgroup
+  \vspace{1.5mm}}
+\newtcolorbox{before}[1][]{hanji/side,
+  before upper={\hanji@sidelabel{hanjiRed}{○ BEFORE}{#1}}}
+\newtcolorbox{after}[1][]{hanji/side,
+  before upper={\hanji@sidelabel{hanjiGreen}{◆ AFTER}{#1}}}
+
+% ── Diff marks ────────────────────────────────────────────────────────────
+% \removed{text}: ink text on a faint red wash, struck through in red.
+% \added{text}:   ink text on a faint green wash, underlined in green.
+% Both break across lines (ulem draws the wash and the line under each word);
+% in print mode they are also bracketed so they read without colour.
+\colorlet{hanjiRemovedWash}{hanjiRed!14!hanjiPaper}
+\colorlet{hanjiAddedWash}{hanjiGreen!14!hanjiPaper}
+\newcommand\hanji@washmark[3]{% wash colour, rule colour, rule raise
+  \markoverwith{\rlap{\textcolor{#1}{\rule[-0.55ex]{1.5pt}{2.65ex}}}%
+    \textcolor{#2}{\rule[#3]{1.5pt}{0.7pt}}}}
+\newcommand\removed[1]{%
+  \ifhanjiprint[-\,\fi
+  \bgroup\hanji@washmark{hanjiRemovedWash}{hanjiRed}{0.55ex}\ULon{#1}%
+  \ifhanjiprint\,-]\fi}
+\newcommand\added[1]{%
+  \ifhanjiprint[+\,\fi
+  \bgroup\hanji@washmark{hanjiAddedWash}{hanjiGreen}{-0.5ex}\ULon{#1}%
+  \ifhanjiprint\,+]\fi}
+
+% ── Sparkbar ──────────────────────────────────────────────────────────────
+% \sparkbar[width]{value}{max}: a small bar for value/max (clamped to 0..1).
+\newcommand\sparkbar[3][14mm]{%
+  \begin{tikzpicture}[baseline={(0,-0.25ex)}]
+    \pgfmathsetmacro\hanji@frac{max(0, min(1, (#2)/(#3)))}%
+    \fill[hanjiRule] (0,-1.6pt) rectangle (#1,1.6pt);
+    \fill[hanjiBlue] (0,-1.6pt) rectangle ({\hanji@frac*#1},1.6pt);
+  \end{tikzpicture}}
+
+% ── Charts: pgfplots cycle list and axis colours ──────────────────────────
+\pgfplotscreateplotcyclelist{hanji}{%
+  {hanjiChartA, thick, mark=*, mark size=1.6pt},
+  {hanjiChartB, thick, dashed, mark=square*, mark size=1.5pt},
+  {hanjiChartC, thick, densely dotted, mark=triangle*, mark size=2pt},
+  {hanjiChartD, thick, dashdotted, mark=diamond*, mark size=2pt},
+  {hanjiChartE, thick, mark=o, mark size=1.6pt},
+  {hanjiChartF, thick, dashed, mark=x, mark size=2pt}%
+}
+\pgfplotsset{every axis/.append style={
+  axis lines*=left, ymajorgrids=true,
+  axis line style={hanjiInkSubtle}, tick style={hanjiInkSubtle},
+  major grid style={hanjiRule, densely dotted}, minor grid style={hanjiRule},
+  tick label style={font=\hanjimono\footnotesize, text=hanjiInkSubtle},
+  label style={font=\hanjisans\footnotesize, text=hanjiInkDim},
+  title style={font=\hanjisans\small, text=hanjiInk},
+  legend style={draw=none, fill=hanjiPage, fill opacity=0.85, text opacity=1,
+                text=hanjiInk, font=\hanjisans\footnotesize},
+  legend cell align=left,
+  cycle list name=hanji,
+  /pgf/number format/assume math mode=true,
+}}
+
+\endinput

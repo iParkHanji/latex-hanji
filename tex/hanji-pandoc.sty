@@ -1,0 +1,86 @@
+% hanji-pandoc.sty — what pandoc's LaTeX body output needs on top of the
+% Hanji class/theme. Loaded by pandoc/hanji-article.latex and
+% pandoc/hanji-beamer.latex; written for this suite, not copied from pandoc.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hanji-pandoc}[2026/11/23 v0.1 pandoc glue for Hanji]
+\RequirePackage{hanji-blocks}
+\RequirePackage{array}
+\RequirePackage{calc}
+\RequirePackage{longtable}
+\RequirePackage{booktabs}
+\RequirePackage{graphicx}
+
+% Reference lists from pandoc --citeproc:
+%   \begin{CSLReferences}{<hanging indent: 0|1>}{<space between entries: 0|1>}
+%   \bibitem[\citeproctext]{ref-key} ... \end{CSLReferences}
+\providecommand\citeproctext{}
+\providecommand\citeproc[2]{#2}
+\newenvironment{CSLReferences}[2]{%
+  \par\begingroup\small\raggedright
+  \setlength\parindent{0pt}\setlength\leftskip{0pt}%
+  \ifnum#1=1 \setlength\leftskip{1.5em}\setlength\parindent{-1.5em}\fi
+  \ifnum#2=1 \setlength\parskip{0.5em}\else\setlength\parskip{0pt}\fi
+  \renewcommand\bibitem[2][]{\par\hypertarget{##2}{}}}%
+  {\par\endgroup}
+
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\@ifundefined{c@none}{\newcounter{none}}{}% uncaptioned longtables set \LTcaptype{none}
+\providecommand\st[1]{\sout{#1}}
+\providecommand\ul[1]{\uline{#1}}
+% [text]{.mark} (pandoc emits \hl): a faint orange wash under the text,
+% drawn under each word so it breaks across lines like \added.
+\colorlet{hanjiMarkWash}{hanjiOrange!16!hanjiPage}
+\providecommand\hl[1]{\bgroup
+  \markoverwith{\textcolor{hanjiMarkWash}{\rule[-0.55ex]{1.5pt}{2.65ex}}}\ULon{#1}}
+
+% \pandocbounded{\includegraphics...}: shrink an image to fit the line width
+% and 85% of the text height, keeping its shape; never enlarge it.
+\newsavebox\hanji@pandocbox
+\providecommand*\pandocbounded[1]{%
+  \sbox\hanji@pandocbox{#1}%
+  \pgfmathsetmacro\hanji@scale{min(1,
+    \linewidth/max(1pt, \wd\hanji@pandocbox),
+    0.85*\textheight/max(1pt, \ht\hanji@pandocbox+\dp\hanji@pandocbox))}%
+  \scalebox{\hanji@scale}{\usebox\hanji@pandocbox}}
+
+% Syntax highlighting in Hanji roles, so code reads in every mode. Pandoc
+% defines these only when a document has highlighted code; redefining them
+% at \begin{document} wins either way.
+\fvset{fontsize=\hanjicodefont}
+\AtBeginDocument{%
+  \def\NormalTok#1{#1}%
+  \def\KeywordTok#1{\textcolor{hanjiBlue}{#1}}%
+  \def\ControlFlowTok#1{\textcolor{hanjiBlue}{#1}}%
+  \def\ImportTok#1{\textcolor{hanjiBlue}{#1}}%
+  \def\BuiltInTok#1{\textcolor{hanjiBlue}{#1}}%
+  \def\DataTypeTok#1{\textcolor{hanjiMagenta}{#1}}%
+  \def\FunctionTok#1{\textcolor{hanjiCyan}{#1}}%
+  \def\StringTok#1{\textcolor{hanjiGreen}{#1}}%
+  \def\VerbatimStringTok#1{\textcolor{hanjiGreen}{#1}}%
+  \def\SpecialStringTok#1{\textcolor{hanjiGreen}{#1}}%
+  \def\CharTok#1{\textcolor{hanjiGreen}{#1}}%
+  \def\SpecialCharTok#1{\textcolor{hanjiOrange}{#1}}%
+  \def\DecValTok#1{\textcolor{hanjiOrange}{#1}}%
+  \def\BaseNTok#1{\textcolor{hanjiOrange}{#1}}%
+  \def\FloatTok#1{\textcolor{hanjiOrange}{#1}}%
+  \def\ConstantTok#1{\textcolor{hanjiOrange}{#1}}%
+  \def\CommentTok#1{\textcolor{hanjiComment}{#1}}%
+  \def\CommentVarTok#1{\textcolor{hanjiComment}{#1}}%
+  \def\DocumentationTok#1{\textcolor{hanjiComment}{#1}}%
+  \def\AnnotationTok#1{\textcolor{hanjiComment}{#1}}%
+  \def\InformationTok#1{\textcolor{hanjiComment}{#1}}%
+  \def\VariableTok#1{#1}%
+  \def\AttributeTok#1{\textcolor{hanjiMagenta}{#1}}%
+  \def\OperatorTok#1{\textcolor{hanjiInkDim}{#1}}%
+  \def\OtherTok#1{#1}%
+  \def\PreprocessorTok#1{\textcolor{hanjiMagenta}{#1}}%
+  \def\ExtensionTok#1{\textcolor{hanjiCyan}{#1}}%
+  \def\RegionMarkerTok#1{\textcolor{hanjiComment}{#1}}%
+  \def\WarningTok#1{\textcolor{hanjiOrange}{#1}}%
+  \def\AlertTok#1{\textcolor{hanjiRed}{#1}}%
+  \def\ErrorTok#1{\textcolor{hanjiRed}{#1}}%
+  \@ifundefined{Shaded}{}{%
+    % Coloured tokens sit on hanjiPaper (they fail 4.5:1 on hanjiCard).
+    \renewenvironment{Shaded}{\begin{tcolorbox}[hanji/code, colback=hanjiPaper]}{\end{tcolorbox}}}%
+}
+\endinput

@@ -1,0 +1,36 @@
+% beamercolorthemehanji.sty — maps Beamer colours to hanji-colors roles.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamercolorthemehanji}[2026/11/23 v0.1 Hanji Beamer colours]
+\mode<presentation>
+\def\hanji@colormode{light}
+\DeclareOptionBeamer{light}{\def\hanji@colormode{light}}
+\DeclareOptionBeamer{dark}{\def\hanji@colormode{dark}}
+\DeclareOptionBeamer{print}{\def\hanji@colormode{print}}
+\ProcessOptionsBeamer
+\RequirePackage[\hanji@colormode]{hanji-colors}
+
+\setbeamercolor{normal text}{fg=hanjiInk, bg=hanjiPage}
+\setbeamercolor{background canvas}{bg=hanjiPage}
+\setbeamercolor{structure}{fg=hanjiAccent}
+\setbeamercolor{alerted text}{fg=hanjiRed}
+\setbeamercolor{example text}{fg=hanjiGreenOnSurface}% also sits inside blocks
+\setbeamercolor{frametitle}{fg=hanjiInk, bg=hanjiPage}
+\setbeamercolor{framesubtitle}{fg=hanjiInkDim}
+\setbeamercolor{title}{fg=hanjiInk}
+\setbeamercolor{subtitle}{fg=hanjiInkDim}
+\setbeamercolor{author}{fg=hanjiInk}
+\setbeamercolor{date}{fg=hanjiInkSubtle}
+\setbeamercolor{item}{fg=hanjiAccent}
+\setbeamercolor{subitem}{fg=hanjiInkSubtle}
+\setbeamercolor{footline}{fg=hanjiInkSubtle}
+\setbeamercolor{section in toc}{fg=hanjiInk}
+\setbeamercolor{block title}{fg=hanjiInk, bg=hanjiSurface}
+\setbeamercolor{block body}{fg=hanjiInk, bg=hanjiSurface}
+\setbeamercolor{block title alerted}{fg=hanjiRedOnSurface, bg=hanjiSurface}
+\setbeamercolor{block body alerted}{fg=hanjiInk, bg=hanjiSurface}
+\setbeamercolor{block title example}{fg=hanjiGreenOnSurface, bg=hanjiSurface}
+\setbeamercolor{block body example}{fg=hanjiInk, bg=hanjiSurface}
+\setbeamercolor{caption name}{fg=hanjiAccent}
+\setbeamercolor{caption}{fg=hanjiInkDim}
+\mode<all>
+\endinput

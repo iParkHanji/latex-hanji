@@ -1,0 +1,20 @@
+% Fixture: tool turns keep commands and output exactly, line by line.
+\providecommand\HanjiMode{light}
+\documentclass[\HanjiMode]{hanji-article}
+\title{Verbatim turns}
+\begin{document}
+\maketitle
+\begin{toolcall}
+echo ${HOME} && awk '{print $1}' notes.txt
+find . -name '*.tmp' -exec rm {} \;
+\end{toolcall}
+\begin{toolresult}
+$ ls -1
+first-line
+second-line
+\end{toolresult}
+\begin{toolresult}[badge={← EXIT 2}]
+# a comment-looking first line
+100% done ~ ^ & _
+\end{toolresult}
+\end{document}

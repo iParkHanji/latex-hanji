@@ -1,0 +1,32 @@
+% pandoc template for the hanji Beamer theme (pandoc -t beamer).
+% Metadata: title subtitle author date series version repository
+%           meta[{key,value}] mode agenda(true/false)
+\providecommand\HanjiMode{$if(mode)$$mode$$else$light$endif$}
+\documentclass[aspectratio=169]{beamer}
+\usetheme[\HanjiMode]{hanji}
+\usepackage{hanji-pandoc}
+$if(highlighting-macros)$
+$highlighting-macros$
+$endif$
+$for(header-includes)$
+$header-includes$
+$endfor$
+$if(title)$\title{$title$}$endif$
+$if(subtitle)$\subtitle{$subtitle$}$endif$
+$if(series)$\series{$series$}$endif$
+\author{$for(author)$$author$$sep$ \and $endfor$}
+$if(date)$\date{$date$}$endif$
+$if(version)$\version{$version$}$endif$
+$if(repository)$\repository{$repository$}$endif$
+$for(meta)$
+\addmeta{$meta.key$}{$meta.value$}
+$endfor$
+\begin{document}
+$if(title)$
+\maketitle
+$endif$
+$if(agenda)$
+\agendaframe
+$endif$
+$body$
+\end{document}

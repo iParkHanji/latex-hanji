@@ -1,0 +1,121 @@
+% Fixture: page geometry, title block, headings with symbols, sidenotes,
+% standard and hanji floats, longtable. Compiled in every mode by tests/run.sh.
+\providecommand\HanjiMode{light}
+\documentclass[\HanjiMode]{hanji-article}
+
+\makeatletter
+% \checkdim{actual}{expected}{name}: stop the run if off by more than 0.5pt.
+\newcommand\checkdim[3]{%
+  \begingroup
+  \dimen0=\dimexpr#1-(#2)\relax
+  \ifdim\dimen0<0pt \dimen0=-\dimen0 \fi
+  \ifdim\dimen0>0.5pt
+    \errmessage{layout check failed: #3 = \the\dimexpr#1\relax, expected \the\dimexpr#2\relax}%
+  \fi
+  \endgroup}
+\AtBeginDocument{%
+  \checkdim{\textwidth}{120mm}{textwidth}%
+  \checkdim{\marginparsep}{7mm}{marginparsep}%
+  \checkdim{\marginparwidth}{43mm}{marginparwidth}%
+  \checkdim{1in+\hoffset+\oddsidemargin}{22mm}{left edge of text}%
+  \checkdim{1in+\voffset+\topmargin+\headheight+\headsep}{24mm}{top of text block}%
+}
+\makeatother
+
+\newcommand\filler{%
+  맥락 엔지니어링은 에이전트가 무엇을 보는지 설계하는 일이다. The context an
+  agent reads is assembled from layers: a system prompt, instruction files,
+  skills, memory and the results of earlier tool calls. 각 층은 서로 다른 수명을
+  가지며, 같은 규칙이라도 어디에 놓이느냐에 따라 따르는 정도가 달라진다. This
+  paragraph only exists to fill the page with mixed Korean and English text.\par}
+
+\title{기호와 여백 점검: a layout fixture}
+\subtitle{Every part of page one, exercised once}
+\series{Test fixture}
+\author{Test Author}
+\date{2026-11-23}
+\version{v0.1}
+\license{MIT}
+\shorttitle{Layout fixture}
+\addmeta{Corpus}{3 fixtures}
+\addmeta{Status}{draft}
+\addmetric{−12\%}{context tokens}
+\addmetric{+9 pp}{clean diffs}
+\addmetric{2.1×}{fewer retries}
+\addmetric{0.3 s}{per check}
+\abstracttext{This fixture checks the page geometry, the page-one title block,
+  heading symbols and margin notes. 본문과 여백 주석이 한 페이지 안에 머무는지
+  확인한다.}
+
+\begin{document}
+\maketitle
+
+\section{기호 점검 ◆ ▲ § → ← ○ Symbols}
+\filler\filler
+\subsection{Subsection with 한글 and symbols ◆ →}
+\filler
+\subsubsection{Third level ▲ ←}
+\filler\filler\filler
+
+\section{Floats and tables}
+\filler
+
+\begin{table}[h]
+  \centering
+  \caption{A standard table with a standard caption}
+  \begin{tabular}{lrr}
+    \toprule
+    Variant & Tokens & Clean \\
+    \midrule
+    Prose rule & 410 & 61\% \\
+    Trigger rule & 120 & 86\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{hanjitable}{A table with its caption in the margin}{tab:margin}
+  \begin{tabular}{lrr}
+    \toprule
+    Variant & Tokens & Clean \\
+    \midrule
+    Prose rule & 410 & 61\% \\
+    Trigger rule & 120 & 86\% \\
+    \bottomrule
+  \end{tabular}
+\end{hanjitable}
+
+\begin{hanjifigure}{A figure with its caption in the margin}{fig:margin}
+  \begin{tikzpicture}
+    \draw[hanjiRule, fill=hanjiSurface] (0,0) rectangle (6,2);
+    \node[hanjiInk] at (3,1) {TikZ box};
+  \end{tikzpicture}
+\end{hanjifigure}
+
+\begin{hanjifigure*}{A full-width figure, caption below}{fig:wide}
+  \begin{tikzpicture}
+    \draw[hanjiRule, fill=hanjiSurface] (0,0) rectangle (16.5,1.5);
+    \node[hanjiInk] at (8.25,0.75) {Full-width TikZ box};
+  \end{tikzpicture}
+\end{hanjifigure*}
+
+\begin{longtable}{lr}
+  \caption{A longtable, as Org and pandoc emit}\\
+  \toprule
+  Layer & Tokens \\
+  \midrule
+  \endhead
+  System prompt & 1200 \\
+  Instruction file & 1840 \\
+  Skills & 920 \\
+  Tool results & 4000 \\
+  \bottomrule
+\end{longtable}
+
+\filler\filler\filler
+The last paragraph carries six margin notes in a row.\sidenote{SN-1 first note
+in the margin.} It keeps going\sidenote{SN-2 second note.} and going\sidenote{SN-3
+third note, a little longer so it wraps onto two or three lines in the margin.}
+with more\sidenote{SN-4 fourth note.} notes\sidenote{SN-5 fifth note, also long
+enough to wrap onto a second line.} until the sixth.\sidenote{SN-6 sixth note.}
+\filler
+\end{document}

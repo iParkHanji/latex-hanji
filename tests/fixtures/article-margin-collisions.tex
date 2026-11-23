@@ -1,0 +1,24 @@
+% Fixture: long margin notes right before a margin-captioned table and a
+% full-width comparison must not overprint either.
+\providecommand\HanjiMode{light}
+\documentclass[\HanjiMode]{hanji-article}
+\title{Margin collisions}
+\begin{document}
+\maketitle
+A paragraph with a long note.\sidenote{MARGIN-NOTE that is long enough to run down the margin for several lines, so that it would reach whatever sits below it in the margin column. MARGIN-NOTE that is long enough to run down the margin for several lines, so that it would reach whatever sits below it in the margin column. MARGIN-NOTE that is long enough to run down the margin for several lines, so that it would reach whatever sits below it in the margin column. }
+
+\begin{hanjitable}{A caption that lives in the margin column}{tab:c}
+  \begin{tabular}{lN}\toprule Variant & Value \\ \midrule a & 1 \\ b & 2 \\ \bottomrule\end{tabular}
+\end{hanjitable}
+
+Another paragraph with a long note.\sidenote{MARGIN-NOTE that is long enough to run down the margin for several lines, so that it would reach whatever sits below it in the margin column. MARGIN-NOTE that is long enough to run down the margin for several lines, so that it would reach whatever sits below it in the margin column. MARGIN-NOTE that is long enough to run down the margin for several lines, so that it would reach whatever sits below it in the margin column. }
+\begin{comparison}
+\begin{before}[before]
+The old wording of a rule, a few lines long so the box has some height.
+\end{before}
+\begin{after}[after]
+The new wording of the rule, also a few lines long.
+\end{after}
+\end{comparison}
+Text after the comparison.
+\end{document}

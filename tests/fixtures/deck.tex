@@ -1,0 +1,63 @@
+% Fixture: every hanji slide type; exactly 10 pages.
+\providecommand\HanjiMode{light}
+\documentclass[aspectratio=169]{beamer}
+\usetheme[\HanjiMode]{hanji}
+\title{규칙의 위치와 준수율}
+\subtitle{Where a rule sits in the context, and whether it is followed}
+\series{Test fixture}
+\author{Test Author}
+\date{2026-11-23}
+\version{v0.1}
+\addmeta{Corpus}{3 fixtures}
+\repository{github.com/example/latex-hanji}
+\begin{document}
+\maketitle
+\agendaframe
+\sectionthesis{A rule is read from a distance.}
+\section{Placement}
+\begin{frame}{A rule and what it found}
+  \begin{withtakeaway}{Rules next to their tool held up longer.}
+    \begin{prompt}[STYLE.md · 33 tokens]
+      Before formatting, pass only the changed line ranges.
+    \end{prompt}
+    \begin{finding}[Placement]
+      The rule sat far from the formatter's notes.
+    \end{finding}
+  \end{withtakeaway}
+\end{frame}
+\begin{frame}{Before and after}
+  \begin{comparison}
+    \begin{before}[v1 · prose]
+      Keep diffs easy to review. \removed{Try not to reformat untouched code.}
+    \end{before}
+    \begin{after}[v2 · trigger]
+      Before formatting, \added{pass only the changed ranges}.
+    \end{after}
+  \end{comparison}
+\end{frame}
+\section{Turns}
+\begin{frame}[fragile]{One exchange}
+  \begin{userturn}
+  반환 타입 하나만 고쳐 줘.
+  \end{userturn}
+  \begin{assistantturn}
+  Fixed the return type; formatting only the lines I touched.
+  \end{assistantturn}
+  \begin{toolcall}
+  fmt --lines 41-44 src/report.py
+  \end{toolcall}
+  \begin{toolresult}
+  formatted 4 lines
+  \end{toolresult}
+\end{frame}
+\highlightframe{Where a rule sits matters more than how it is worded.}{Illustrative sample}
+\chartframe{Clean diffs by turn}{+29 pp at turn 12}{%
+  \begin{tikzpicture}
+    \begin{axis}[width=\hanjichartwidth, height=\hanjichartheight,
+        xlabel={Turn}, ylabel={Clean diffs (\%)}]
+      \addplot coordinates {(2,91) (5,89) (8,88) (12,86)};
+      \addplot coordinates {(2,80) (5,71) (8,64) (12,57)};
+    \end{axis}
+  \end{tikzpicture}}
+\closingframe{\item Write the rule as a trigger. \item Put it next to its tool. \item Measure before and after.}
+\end{document}
