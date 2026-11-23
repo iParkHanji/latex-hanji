@@ -160,15 +160,40 @@
   \fancyfoot[R]{\hanji@footright}}
 
 % ── Page-one title block ──────────────────────────────────────────────────
+% The ledger runs in two columns, so it is about as tall as the title beside it.
+\newcount\hanji@ledgercell
+\newlength\hanji@cellwidth
 \newcommand\hanji@ledgerrow[2]{%
-  {\hanji@label\color{hanjiInkSubtle}\MakeUppercase{#1}\par}%
-  {\hanjimono\fontsize{8pt}{11pt}\selectfont\color{hanjiInk}#2\par}%
-  \vspace{2.2mm}}
+  \global\advance\hanji@ledgercell\@ne
+  \ifodd\hanji@ledgercell\noindent\else\hfill\fi
+  \begin{minipage}[t]{\hanji@cellwidth}\raggedright
+    {\hanji@label\color{hanjiInkSubtle}\MakeUppercase{#1}\par}%
+    {\hanjimono\fontsize{8pt}{11pt}\selectfont\color{hanjiInk}#2\par}%
+  \end{minipage}%
+  \ifodd\hanji@ledgercell\else\par\vspace{2.2mm}\fi}
+% Metrics: a row across the text column (no abstract) ...
 \newcommand\hanji@metric[2]{%
   \begin{minipage}[t]{0.24\linewidth}\raggedright
     {\hanjimono\fontsize{13pt}{16pt}\selectfont\color{hanjiBlueOnSurface}#1\par}%
     {\hanji@label\color{hanjiInkSubtle}#2\par}%
   \end{minipage}\hfill}
+% ... or a two-by-two grid in the margin column, beside the abstract.
+\newcount\hanji@metriccell
+\newlength\hanji@textcol  % the text column, kept: a minipage resets \textwidth
+\newcommand\hanji@gridmetric[2]{%
+  \global\advance\hanji@metriccell\@ne
+  \ifodd\hanji@metriccell
+    \ifnum\hanji@metriccell>\@ne
+      \par\vspace{2mm}{\color{hanjiRule}\hrule height 0.3pt}\vspace{2mm}%
+    \fi
+    \noindent
+  \else
+    \hfill{\color{hanjiRule}\vrule width 0.3pt}\hspace{2.5mm}%
+  \fi
+  \begin{minipage}[t]{\hanji@cellwidth}\raggedright
+    {\hanjimono\fontsize{13pt}{16pt}\selectfont\color{hanjiBlueOnSurface}#1\par}%
+    {\hanji@label\color{hanjiInkSubtle}#2\par}%
+  \end{minipage}}
 \renewcommand\maketitle{%
   \thispagestyle{hanjifirst}%
   \begingroup
@@ -195,30 +220,48 @@
       \begin{tcolorbox}[blanker, left=3mm, width=\marginparwidth,
           borderline west={0.4pt}{0pt}{hanjiRule}]
         \raggedright
+        \setlength\hanji@cellwidth{\dimexpr(\linewidth-3mm)/2\relax}%
+        \global\hanji@ledgercell\z@
         \ifx\@author\@empty\else\hanji@ledgerrow{Author}{{\def\and{\par}\@author}}\fi
         \ifx\hanji@version\@empty\else\hanji@ledgerrow{Version}{\color{hanjiAccent}\hanji@version}\fi
         \ifx\@date\@empty\else\hanji@ledgerrow{Date}{\@date}\fi
         \ifx\hanji@license\@empty\else\hanji@ledgerrow{License}{\hanji@license}\fi
         \hanji@meta
+        \ifodd\hanji@ledgercell\par\fi
       \end{tcolorbox}
     \end{minipage}}\par
   \ifnum\hanji@metriccount>0 \def\hanji@hasstrip{}\fi
   \ifx\hanji@abstract\@empty\else\def\hanji@hasstrip{}\fi
   \@ifundefined{hanji@hasstrip}{}{%
     \vspace{6mm}%
-    \noindent\makebox[\textwidth][l]{\hspace*{-4mm}\begin{minipage}{\dimexpr\hanjifullwidth+4mm\relax}%
-    \begin{tcolorbox}[enhanced, sharp corners, boxrule=0pt, frame hidden,
+    % The fill bleeds 4 mm past the columns on both sides; inside, the abstract
+    % keeps to the text column and the metrics to the margin column.
+    \setlength\hanji@textcol{\textwidth}%
+    \noindent\makebox[\textwidth][l]{\hspace*{-4mm}\begin{minipage}{\dimexpr\hanjifullwidth+8mm\relax}%
+    \begin{tcolorbox}[enhanced, sharp corners, boxrule=0pt, frame hidden, boxsep=0pt,
         colback=hanjiSurface, coltext=hanjiInk, code={\hanji@surfacelinks},
         borderline north={0.5pt}{0pt}{hanjiRule},
         borderline south={0.5pt}{0pt}{hanjiRule},
         left=4mm, right=4mm, top=3mm, bottom=3mm]
-      \ifx\hanji@abstract\@empty\else
-        {\hanji@label\color{hanjiInkSubtle}ABSTRACT\par}\vspace{1.5mm}%
-        {\hanjiserif\fontsize{10pt}{16pt}\selectfont\hanji@abstract\par}%
-      \fi
-      \ifnum\hanji@metriccount>0
-        \ifx\hanji@abstract\@empty\else\par\vspace{2.5mm}{\color{hanjiRule}\hrule height 0.3pt}\vspace{2.5mm}\fi
-        \noindent\hanji@metrics\par
+      \ifx\hanji@abstract\@empty
+        \begin{minipage}[t]{\hanji@textcol}\noindent\hanji@metrics\par\end{minipage}%
+      \else
+        \begin{minipage}[t]{\hanji@textcol}\vspace{0pt}%
+          {\hanji@label\color{hanjiInkSubtle}ABSTRACT\par}\vspace{1.5mm}%
+          {\hanjiserif\fontsize{10pt}{16pt}\selectfont\hanji@abstract\par}%
+        \end{minipage}%
+        \ifnum\hanji@metriccount>0
+          \hspace{\marginparsep}%
+          \begin{minipage}[t]{\marginparwidth}\vspace{0pt}%
+            \begin{tcolorbox}[blanker, left=3mm, width=\marginparwidth,
+                borderline west={0.4pt}{0pt}{hanjiRule}]
+              \setlength\hanji@cellwidth{\dimexpr(\linewidth-3mm)/2\relax}%
+              \global\hanji@metriccell\z@
+              \let\hanji@metric\hanji@gridmetric
+              \hanji@metrics\par
+            \end{tcolorbox}%
+          \end{minipage}%
+        \fi
       \fi
     \end{tcolorbox}\end{minipage}}}%
   \vspace{4mm}%

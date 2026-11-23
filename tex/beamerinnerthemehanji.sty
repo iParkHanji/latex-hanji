@@ -29,35 +29,49 @@
 \setbeamertemplate{blocks}[default]
 
 % ── Title slide: 70/30 split, metadata panel on the right ─────────────────
+% Like page one of the article: a top rule (accent over the title column,
+% hairline across), and the panel's ledger starting level with the series line.
+\ExplSyntaxOn
+\cs_new_protected:Npn \hanji_breakable:n #1
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_replace_all:Nnn \l_tmpa_tl { / } { / \allowbreak }
+    \tl_use:N \l_tmpa_tl
+  }
+\cs_set_eq:NN \hanji@breakable \hanji_breakable:n
+\ExplSyntaxOff
+\newcommand\hanji@titletop{20mm}
 \setbeamertemplate{title page}{%
   \begin{tikzpicture}[remember picture, overlay]
     \fill[hanjiSurface] ([xshift=-0.3\paperwidth]current page.north east)
       rectangle (current page.south east);
     \fill[hanjiRule] ([xshift=-0.3\paperwidth]current page.north east)
       rectangle ([xshift=-0.3\paperwidth+0.4pt]current page.south east);
-    \node[anchor=south west, inner sep=0pt, text width=0.3\paperwidth-16mm, align=left]
-      at ([xshift=-0.3\paperwidth+8mm, yshift=9mm]current page.south east) {%
+    \fill[hanjiRule] ([xshift=12mm, yshift=-12mm]current page.north west)
+      rectangle ([xshift=-8mm, yshift=-12mm-0.4pt]current page.north east);
+    \fill[hanjiAccent] ([xshift=12mm, yshift=-12mm]current page.north west)
+      rectangle ([xshift=12mm+0.58\paperwidth, yshift=-12mm-2pt]current page.north west);
+    \node[anchor=north west, inner sep=0pt, text width=0.58\paperwidth, align=left]
+      at ([xshift=12mm, yshift=-\hanji@titletop]current page.north west) {%
         \raggedright
+        \ifx\hanji@series\@empty\else
+          {\hanjimono\fontsize{9pt}{11pt}\selectfont\color{hanjiAccent}\MakeUppercase{\hanji@series}\par}%
+          \vspace{4mm}%
+        \fi
+        {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}%
+        \ifx\insertsubtitle\@empty\else
+          \vspace{3mm}{\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}%
+        \fi};
+    \node[anchor=north west, inner sep=0pt, text width=0.3\paperwidth-16mm, align=left]
+      at ([xshift=-0.3\paperwidth+8mm, yshift=-\hanji@titletop]current page.north east) {%
+        \raggedright
+        \ifx\beamer@shortauthor\@empty\else\hanji@ledgerrow{Author}{\insertauthor}\fi
         \ifx\hanji@version\@empty\else\hanji@ledgerrow{Version}{\hanji@version}\fi
         \ifx\insertdate\@empty\else\hanji@ledgerrow{Date}{\insertdate}\fi
-        \ifx\hanji@series\@empty\else\hanji@ledgerrow{Series}{\hanji@series}\fi
+        \ifx\hanji@repository\@empty\else
+          \hanji@ledgerrow{Repository}{\expandafter\hanji@breakable\expandafter{\hanji@repository}}\fi
         \hanji@meta};
-  \end{tikzpicture}%
-  \begin{minipage}[c][0.78\paperheight]{0.58\paperwidth}
-    \raggedright
-    \vfill
-    \ifx\hanji@series\@empty\else
-      {\hanjimono\fontsize{9pt}{11pt}\selectfont\color{hanjiAccent}\MakeUppercase{\hanji@series}\par}%
-      \vspace{4mm}%
-    \fi
-    {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}%
-    \ifx\insertsubtitle\@empty\else
-      \vspace{3mm}{\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}%
-    \fi
-    \vspace{5mm}{\color{hanjiAccent}\rule{36mm}{1.2pt}}\par
-    \vfill
-    {\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par}%
-  \end{minipage}}
+  \end{tikzpicture}}
 \def\maketitle{\ifbeamer@inframe\titlepage\else
   \begin{frame}[plain,noframenumbering]\titlepage\end{frame}\fi}
 

@@ -1,0 +1,18 @@
+% Fixture: metrics without an abstract, an odd number of ledger rows, and a
+% long ledger value that must wrap inside its cell.
+\providecommand\HanjiMode{light}
+\documentclass[\HanjiMode]{hanji-article}
+\title{Metrics without an abstract}
+\series{Test fixture}
+\author{Test Author}
+\date{2026-11-23}
+\addmeta{Source}{a-rather-long-dataset-name-v2}
+\addmeta{Runs}{3}
+\addmetric{−12\%}{context tokens}
+\addmetric{+9 pp}{clean diffs}
+\addmetric{3}{runs}
+\begin{document}
+\maketitle
+\section{Body}
+Text after the cover.
+\end{document}

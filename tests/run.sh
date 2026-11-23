@@ -120,6 +120,23 @@ for mode in light dark print; do
   check "deck bbox [$mode]"  python3 -I "$REPO/tests/check_bbox.py" "$(pdf_path "$FIX/deck.tex" "$mode" "$BUILD")"
 done
 
+# ── Cover: page one and the title slide (refined grid) ──
+for mode in light dark print; do
+  check "cover article [$mode]" python3 -I "$REPO/tests/check_cover.py" article \
+    "$(pdf_path "$FIX/article-layout.tex" "$mode" "$BUILD")" --title "기호와" --series TEST \
+    --metrics "-12%" "+9" "2.1×" "0.3"
+  check "cover slide [$mode]" python3 -I "$REPO/tests/check_cover.py" deck \
+    "$(pdf_path "$FIX/deck.tex" "$mode" "$BUILD")" --series Test fixture --author Author --repository github.com/example/latex-hanji
+done
+for f in article-cover-metrics-only article-cover-abstract-only; do
+  check "$f" compile_tex "$FIX/$f.tex" light "$BUILD"
+  check "$f inside page, no overprint" python3 -I "$REPO/tests/check_bbox.py" "$(pdf_path "$FIX/$f.tex" light "$BUILD")" --no-overlap
+done
+check "cover metrics only" python3 -I "$REPO/tests/check_cover.py" article \
+  "$(pdf_path "$FIX/article-cover-metrics-only.tex" light "$BUILD")" --title Metrics --series TEST
+check "cover abstract only" python3 -I "$REPO/tests/check_cover.py" article \
+  "$(pdf_path "$FIX/article-cover-abstract-only.tex" light "$BUILD")" --title An --series TEST
+
 # ── Task 7: samples ──
 EX="$REPO/examples"
 says_illustrative() { pdftotext "$1" - | grep -qi 'illustrative'; }
