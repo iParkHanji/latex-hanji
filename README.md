@@ -36,7 +36,10 @@ illustrative.
 - Optional: [pandoc](https://pandoc.org) 3 for Markdown, Emacs with Org for `.org`.
 
 Korean and English mix freely on the same line. Pretendard has no hanja, so
-write 한글.
+write 한글 in text set in Pretendard (prompt excerpts, callouts, user turns,
+margin notes). Neither Noto Serif CJK KR nor Pretendard has emoji such as ✅;
+Iosevka SS14 does. A character the fonts lack prints as a box, and
+`hanji-export` lists each one with its font.
 
 ## Install
 
@@ -91,6 +94,11 @@ hanji-export notes.md --mode dark
 hanji-export talk.md --beamer --output slides.pdf
 ```
 
+A LaTeX error stops the build and is printed. A character the fonts lack does
+not stop it: the PDF is written, and `hanji-export` prints a warning on stderr
+naming each such character and its font, for example
+`✅ (U+2705) in Noto Serif CJK KR`.
+
 ## Environments
 
 | Name | What it is |
@@ -110,7 +118,8 @@ hanji-export talk.md --beamer --output slides.pdf
 
 Page-one metadata in the article: `\series`, `\subtitle`, `\version`,
 `\license`, `\shorttitle`, `\addmeta{key}{value}`, `\addmetric{value}{label}`
-(up to four), `\abstracttext`.
+(up to four), `\abstracttext`. There is no default licence: page one names
+one only when `\license{…}` is given.
 
 Charts: draw them with dark ink for `light` and `print` documents and light ink
 for `dark` ones, and save them with a transparent background so they take the

@@ -137,6 +137,11 @@ check "cover metrics only" python3 -I "$REPO/tests/check_cover.py" article \
 check "cover abstract only" python3 -I "$REPO/tests/check_cover.py" article \
   "$(pdf_path "$FIX/article-cover-abstract-only.tex" light "$BUILD")" --title An --series TEST
 
+# ── Licence: page one names one only when the document sets it ──
+check "no licence unless set" bash -c "! pdftotext -f 1 -l 1 '$(pdf_path "$FIX/article-minimal.tex" light "$BUILD")' - | grep -qi licen"
+check "licence when set" bash -c "pdftotext -f 1 -l 1 '$(pdf_path "$FIX/article-layout.tex" light "$BUILD")' - | grep -qi license \
+  && pdftotext -f 1 -l 1 '$(pdf_path "$FIX/article-layout.tex" light "$BUILD")' - | grep -q MIT"
+
 # ── Task 7: samples ──
 EX="$REPO/examples"
 says_illustrative() { pdftotext "$1" - | grep -qi 'illustrative'; }
@@ -221,6 +226,25 @@ check "org has blocks"    bash -c "pdftotext '$EXP/article-org.pdf' - | grep -q 
 check "org keeps underscores" bash -c "pdftotext '$EXP/article-org.pdf' - | grep -q 'build_report'"
 check "org subtitle not in header" bash -c "! pdftotext -f 2 -l 2 '$EXP/article-org.pdf' - | grep -q 'Org path'"
 check "org dark ink"      python3 -I "$REPO/tests/check_dark.py" "$EXP/article-org-dark.pdf"
+# A character the fonts lack still builds, as a box: hanji-export must say so, name the
+# character and the font, and still write the PDF and exit 0.
+export_lists_missing() {
+  local err="$EXP/missing-glyphs.err"
+  rm -f "$EXP/missing-glyphs.pdf"
+  "$REPO/bin/hanji-export" "$FIX/missing-glyphs.md" --output "$EXP/missing-glyphs.pdf" >/dev/null 2>"$err" || return 1
+  [[ -s "$EXP/missing-glyphs.pdf" ]] || return 1
+  grep -q 'warning' "$err" \
+    && grep -q '✅ (U+2705) in Noto Serif CJK KR$' "$err" \
+    && grep -q '變 (U+8B8A) in Pretendard' "$err" \
+    && grep -q '更 (U+66F4) in Pretendard' "$err" \
+    && ! grep -q '/OT:' "$err"
+}
+export_quiet_when_complete() {  # every character printed: no warning
+  local err="$EXP/mark-quiet.err"
+  "$REPO/bin/hanji-export" "$FIX/mark.md" --output "$EXP/mark-quiet.pdf" >/dev/null 2>"$err" && ! grep -qi 'warning' "$err"
+}
+check "export lists missing characters" export_lists_missing
+check "export quiet when every character prints" export_quiet_when_complete
 check "no stray files"    no_stray_files
 
 echo "total: $pass passed, $fail failed"

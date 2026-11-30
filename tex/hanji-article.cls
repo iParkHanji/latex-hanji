@@ -81,7 +81,9 @@
 \def\hanji@subtitle{}   \newcommand\subtitle[1]{\def\hanji@subtitle{#1}}
 \def\hanji@series{}     \newcommand\series[1]{\def\hanji@series{#1}}
 \def\hanji@version{}    \newcommand\version[1]{\def\hanji@version{#1}}
-\def\hanji@license{MIT} \newcommand\license[1]{\def\hanji@license{#1}}
+% No default licence: a document's licence is its author's to state, so page one
+% names one only when \license{...} is given.
+\def\hanji@license{}    \newcommand\license[1]{\def\hanji@license{#1}}
 % A document may have no \title (notes, exports without YAML): default to
 % empty instead of LaTeX's "No \title given" error.
 \def\@title{}

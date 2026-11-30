@@ -7,7 +7,7 @@
 # .md   → pandoc (pandoc/hanji-*.latex + pandoc/hanji-blocks.lua) → XeLaTeX
 # .org  → Emacs batch (emacs/hanji-ox.el) → XeLaTeX
 # Everything is built in a temporary folder; only the PDF is copied out
-# (default: next to INPUT).
+# (default: next to INPUT). Characters the fonts lack are listed on stderr.
 set -euo pipefail
 
 self="${BASH_SOURCE[0]}"
@@ -64,6 +64,9 @@ case "$ext" in
 esac
 
 export TEXINPUTS="$repo/tex//:${TEXINPUTS:-}"
+# One log message per line (TeX wraps at 79 by default), so the missing-character
+# messages below can be read whole.
+export max_print_line=10000
 # A runaway build stops after HANJI_TIMEOUT seconds (default 300) when
 # timeout(1) is available.
 guard=()
@@ -91,3 +94,14 @@ done
 mkdir -p "$(dirname "$output")"
 cp "$build/$job.pdf" "$output"
 echo "hanji-export: $output"
+
+# A character the fonts lack does not stop XeLaTeX: it prints as a box, and only
+# the log, which is deleted with $build, says so. List each one with its font.
+missing="$(LC_ALL=C sed -n -E \
+  -e 's/^Missing character: There is no (.*) in font (.*)\/(OT|AAT|ICU|GR)(:.*)?!$/  \1 in \2/p' -e 't' \
+  -e 's/^Missing character: There is no (.*) in font (.*)!$/  \1 in \2/p' \
+  "$build/$job.log" | LC_ALL=C awk '!seen[$0]++')"
+if [[ -n "$missing" ]]; then
+  echo "hanji-export: warning: the fonts lack these characters, so they print as boxes:" >&2
+  printf '%s\n' "$missing" >&2
+fi
