@@ -115,8 +115,8 @@ Page-one metadata in the article: `\series`, `\subtitle`, `\version`,
 Charts: draw them with dark ink for `light` and `print` documents and light ink
 for `dark` ones, and save them with a transparent background so they take the
 page colour; a chart saved on opaque white shows as a white box on the paper
-page. The Hanji colorscheme suite's `gghanji` (R) and `hanji-mplstyle` (Python)
-save transparent charts by default.
+page. The [Hanji colorscheme suite](https://github.com/iParkHanji/colorscheme-hanji)'s
+`gghanji` (R) and `hanji-mplstyle` (Python) save transparent charts by default.
 
 ## Tests
 

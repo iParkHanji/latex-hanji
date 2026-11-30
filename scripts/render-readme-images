@@ -19,7 +19,7 @@ page "$build/article-light.pdf" 1 article-light-p1
 page "$build/article-light.pdf" 2 article-light-p2
 page "$build/article-light.pdf" 3 article-light-p3
 page "$build/article-dark.pdf"  2 article-dark-p2
-for n in 1 4 5 7 10; do page "$build/deck-light.pdf" "$n" "deck-light-$(printf %02d "$n")"; done
+for n in 1 4 7 10; do page "$build/deck-light.pdf" "$n" "deck-light-$(printf %02d "$n")"; done
 page "$build/deck-dark.pdf" 5 deck-dark-05
 page "$build/deck-dark.pdf" 10 deck-dark-10
 ls "$out"
